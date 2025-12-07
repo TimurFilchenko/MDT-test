@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modepack Data Type (.mdt) Editor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo">
+                    <i class="fas fa-cube"></i>
+                    <span>MDT Editor</span>
+                </div>
+                <div class="file-info">
+                    <span id="current-filename">Новый файл.mdt</span>
+                    <span id="file-status" class="status-unsaved">не сохранен</span>
+                </div>
+            </div>
+            
+            <div class="controls-section">
+                <button id="new-file" class="btn btn-primary">
+                    <i class="fas fa-file"></i> Новый
+                </button>
+                <div class="file-input-wrapper">
+                    <input type="file" id="load-file" accept=".mdt" style="display: none;">
+                    <button id="load-btn" class="btn">
+                        <i class="fas fa-folder-open"></i> Открыть
+                    </button>
+                </div>
+                <button id="save-file" class="btn btn-success">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+                <button id="export-mdt" class="btn btn-warning">
+                    <i class="fas fa-download"></i> Экспорт .mdt
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-sliders-h"></i> Метаданные</h3>
+                    <div class="metadata-form">
+                        <div class="form-group">
+                            <label for="mod-name">Название мода:</label>
+                            <input type="text" id="mod-name" placeholder="Мой крутой мод">
+                        </div>
+                        <div class="form-group">
+                            <label for="mod-version">Версия:</label>
+                            <input type="text" id="mod-version" placeholder="1.0.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="mod-author">Автор:</label>
+                            <input type="text" id="mod-author" placeholder="Ваше имя">
+                        </div>
+                        <div class="form-group">
+                            <label for="mod-game">Игра:</label>
+                            <select id="mod-game">
+                                <option value="minecraft">Minecraft</option>
+                                <option value="gta5">GTA V</option>
+                                <option value="skyrim">Skyrim</option>
+                                <option value="other">Другая</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mod-description">Описание:</label>
+                            <textarea id="mod-description" rows="3" placeholder="Описание вашего мода..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-file-archive"></i> Файлы мода</h3>
+                    <div class="file-manager">
+                        <div class="file-actions">
+                            <button id="add-file" class="btn btn-small">
+                                <i class="fas fa-plus"></i> Добавить файл
+                            </button>
+                            <button id="add-folder" class="btn btn-small">
+                                <i class="fas fa-folder-plus"></i> Папка
+                            </button>
+                        </div>
+                        <div class="file-tree" id="file-tree">
+                            <!-- Динамически генерируется -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-info-circle"></i> Информация</h3>
+                    <div class="info-panel">
+                        <p><strong>Формат .mdt</strong> - контейнер для модов</p>
+                        <p>Поддерживает: изображения, Lua, JSON, Python, конфиги</p>
+                        <p>Размер: <span id="file-size">0 Б</span></p>
+                        <p>Файлов: <span id="file-count">0</span></p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Editor Area -->
+            <section class="editor-area">
+                <div class="editor-tabs" id="editor-tabs">
+                    <div class="tab active" data-file="metadata">
+                        <i class="fas fa-info"></i> Метаданные
+                    </div>
+                    <!-- Tabs будут добавляться динамически -->
+                </div>
+                
+                <div class="editor-container">
+                    <div class="editor-content" id="editor-content">
+                        <!-- Контент редактора меняется в зависимости от выбранного файла -->
+                        <div class="empty-editor">
+                            <div class="empty-editor-icon">
+                                <i class="fas fa-file-code"></i>
+                            </div>
+                            <h3>Выберите файл для редактирования</h3>
+                            <p>Добавьте файлы в дереве слева или выберите существующий</p>
+                        </div>
+                    </div>
+                    
+                    <div class="file-preview" id="file-preview">
+                        <!-- Предпросмотр для изображений будет здесь -->
+                    </div>
+                </div>
+                
+                <div class="editor-status">
+                    <div class="status-item">
+                        <i class="fas fa-code"></i> Тип: <span id="current-file-type">Нет</span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-ruler"></i> Размер: <span id="current-file-size">0 Б</span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-history"></i> Изменен: <span id="current-file-modified">только что</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-left">
+                <span>MDT Editor v1.0 | Только для модов</span>
+            </div>
+            <div class="footer-right">
+                <span id="status-message">Готов к работе</span>
+                <div class="loader" id="loader" style="display: none;"></div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальные окна -->
+    <div class="modal" id="add-file-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить файл</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="file-type-selector">
+                    <div class="file-type-option" data-type="lua">
+                        <i class="fab fa-lua"></i>
+                        <span>Lua скрипт</span>
+                    </div>
+                    <div class="file-type-option" data-type="json">
+                        <i class="fas fa-code"></i>
+                        <span>JSON конфиг</span>
+                    </div>
+                    <div class="file-type-option" data-type="python">
+                        <i class="fab fa-python"></i>
+                        <span>Python скрипт</span>
+                    </div>
+                    <div class="file-type-option" data-type="image">
+                        <i class="fas fa-image"></i>
+                        <span>Изображение</span>
+                    </div>
+                    <div class="file-type-option" data-type="text">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Текстовый файл</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="new-file-name">Имя файла (с расширением):</label>
+                    <input type="text" id="new-file-name" placeholder="script.lua">
+                </div>
+                
+                <div class="form-group">
+                    <label for="new-file-path">Путь (опционально):</label>
+                    <input type="text" id="new-file-path" placeholder="scripts/">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancel-add">Отмена</button>
+                <button class="btn btn-primary" id="confirm-add">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="image-upload-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Загрузить изображение</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-area" id="image-drop-zone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Перетащите изображение сюда или кликните для выбора</p>
+                    <input type="file" id="image-upload-input" accept="image/*" style="display: none;">
+                </div>
+                <div class="form-group">
+                    <label for="image-filename">Имя файла:</label>
+                    <input type="text" id="image-filename" placeholder="texture.png">
+                </div>
+                <div class="preview-container" id="image-preview-container"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancel-image">Отмена</button>
+                <button class="btn btn-primary" id="confirm-image">Загрузить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
